@@ -34,6 +34,9 @@ const api = {
   cadastrarEstoque(dados) {
     return requisicaoAPI("/estoque", { method: "POST", body: JSON.stringify(dados) });
   },
+  atualizarEstoque(id, dados) {
+    return requisicaoAPI(`/estoque/${id}`, { method: "PUT", body: JSON.stringify(dados) });
+  },
   deletarEstoque(id) {
     return requisicaoAPI(`/estoque/${id}`, { method: "DELETE" });
   },
@@ -82,7 +85,8 @@ const api = {
 };
 
 // --- DOM & UTILITÁRIOS ---
-const $ = (selector, root = document) => root.querySelector(selector); const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
 const dateLabel = v => v ? new Date(v).toLocaleDateString('pt-BR') : '—';
 const dateISO = (d = new Date()) => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -191,10 +195,11 @@ function renderStock() {
       <td><div class="ingredient-name"><span class="ingredient-avatar ${(item.categoria || 'OUTROS').toLowerCase().replace('outros','other')}">${categoryIcon(item.categoria)}</span><span>${escapeHtml(item.nome)}</span></div></td>
       <td><span class="category-label ${item.categoria}">${categoryLabels[item.categoria] || item.categoria}</span></td>
       <td>${escapeHtml(item.marca || '—')}</td>
-      <td><span class="qty-strong">${number(item.quantidade)} kg</span></td>
+      <td><span class="qty-strong">${number(item.quantidade)} g</span></td>
       <td>${dateLabel(item.data_cadastro)}</td>
       <td>
         <div class="table-actions">
+          <button class="mini-action" data-stock-edit="${item.id}" title="Editar item">✎</button>
           <button class="mini-action" data-stock-quantity="ENTRADA" data-stock-id="${item.id}">＋</button>
           <button class="mini-action" data-stock-quantity="SAIDA" data-stock-id="${item.id}">−</button>
           <button class="mini-action remove" data-stock-delete="${item.id}">×</button>
@@ -204,7 +209,7 @@ function renderStock() {
 
   if ($('#stock-result-count')) $('#stock-result-count').textContent = `${filtered.length} itens (Pág. ${stockPage} de ${totalPages})`;
   if ($('#stat-items')) $('#stat-items').textContent = stock.length;
-  if ($('#stat-quantity')) $('#stat-quantity').innerHTML = `${number(stock.reduce((s, i) => s + (i.quantidade || 0), 0))} <em>kg</em>`;
+  if ($('#stat-quantity')) $('#stat-quantity').innerHTML = `${number(stock.reduce((s, i) => s + (i.quantidade || 0), 0))} <em>g</em>`;
   if ($('#count-all')) $('#count-all').textContent = stock.length;
 
   renderStockPagination(totalPages);
@@ -229,6 +234,21 @@ function renderStockPagination(totalPages) {
 
   const next = $('#sp-next');
   if (next) next.onclick = () => { if (stockPage < totalPages) { stockPage++; renderStock(); } };
+}
+
+// --- EDICÃO E AÇÕES DO ESTOQUE ---
+function abrirEdicaoEstoque(id) {
+  const item = getStock(id);
+  if (!item) return;
+
+  if ($('#stock-edit-id')) $('#stock-edit-id').value = item.id;
+  if ($('#stock-name')) $('#stock-name').value = item.nome;
+  if ($('#stock-category')) $('#stock-category').value = item.categoria;
+  if ($('#stock-brand')) $('#stock-brand').value = item.marca || '';
+  if ($('#stock-quantity')) $('#stock-quantity').value = item.quantidade;
+  if ($('#stock-date')) $('#stock-date').value = item.data_cadastro ? item.data_cadastro.slice(0, 10) : dateISO();
+
+  $('#stock-modal-backdrop')?.classList.remove('hidden');
 }
 
 // --- RENDERIZAÇÃO & PAGINAÇÃO DE MOVIMENTAÇÕES ---
@@ -267,7 +287,7 @@ function renderMovements() {
       <td><strong>${escapeHtml(nome)}</strong></td>
       <td><span class="movement-tag ${tipo}">${tipo === 'ENTRADA' ? 'Entrada' : 'Saída'}</span></td>
       <td>${originLabels[origem] || origem}</td>
-      <td class="movement-amount ${tipo}">${tipo === 'ENTRADA' ? '+' : '−'}${number(qtd)} kg</td>
+      <td class="movement-amount ${tipo}">${tipo === 'ENTRADA' ? '+' : '−'}${number(qtd)} g</td>
     </tr>`;
   }).join('');
 
@@ -306,15 +326,12 @@ async function carregarProducoes() {
   renderProductions();
 }
 
-// --- FILTRO E RENDERIZAÇÃO DE PRODUÇÕES CORRIGIDO ---
-
 function renderProductions() {
   const query = ($('#production-search')?.value || '').trim().toLowerCase();
 
   const filtered = productions.filter(p => {
     const status = p.status_producao;
 
-    // Categorização dos status
     let matchCategory = false;
     if (currentProductionFilter === 'TODOS') {
       matchCategory = true;
@@ -323,7 +340,6 @@ function renderProductions() {
     } else if (currentProductionFilter === 'FINALIZADA') {
       matchCategory = (status === 'FINALIZADA');
     } else if (currentProductionFilter === 'EM_ANDAMENTO') {
-      // Agrupa todas as fases ativas de fabricação
       matchCategory = ['MOSTURACAO', 'FERVURA', 'FERMENTACAO'].includes(status);
     } else {
       matchCategory = (status === currentProductionFilter);
@@ -382,7 +398,7 @@ async function openProduction(id) {
       $('#detail-stats').innerHTML = `
         <div class="detail-stat"><span>Volume</span><strong>${number(p.quantidade_producao)} L</strong></div>
         <div class="detail-stat"><span>Itens</span><strong>${ingredientes.length}</strong></div>
-        <div class="detail-stat"><span>Total Insumos</span><strong>${number(ingredientes.reduce((s, i) => s + (i.quantidade_utilizada || 0), 0))} kg</strong></div>`;
+        <div class="detail-stat"><span>Total Insumos</span><strong>${number(ingredientes.reduce((s, i) => s + (i.quantidade_utilizada || 0), 0))} g</strong></div>`;
     }
 
     renderProductionIngredients(ingredientes);
@@ -407,7 +423,7 @@ function renderProductionIngredients(ingredientes) {
   tbody.innerHTML = ingredientes.map(i => `
     <tr>
       <td><div class="ingredient-name"><span class="ingredient-avatar ${(i.estoque?.categoria || 'OUTROS').toLowerCase().replace('outros','other')}">${categoryIcon(i.estoque?.categoria)}</span><span>${escapeHtml(i.estoque?.nome || 'Ingrediente')}</span></div></td>
-      <td><strong>${number(i.quantidade_utilizada)} kg</strong></td>
+      <td><strong>${number(i.quantidade_utilizada)} g</strong></td>
       <td>${number(i.temperatura)} °C</td>
       <td>${number(i.tempo)} min</td>
       <td class="right"><button class="mini-action remove" data-detail-remove="${i.id}">Remover</button></td>
@@ -422,7 +438,7 @@ function refreshIngredientSelects() {
   const select = $('#ingredient-select');
   if (select) {
     if (options.length > 0) {
-      select.innerHTML = options.map(i => `<option value="${i.id}">${escapeHtml(i.nome)} · ${number(i.quantidade)} kg disponíveis</option>`).join('');
+      select.innerHTML = options.map(i => `<option value="${i.id}">${escapeHtml(i.nome)} · ${number(i.quantidade)} g disponíveis</option>`).join('');
       select.disabled = false;
     } else {
       select.innerHTML = '<option value="">Nenhum ingrediente disponível nesta categoria</option>';
@@ -433,7 +449,7 @@ function refreshIngredientSelects() {
   if ($('#detail-ingredient-select')) {
     const detailOpts = stock.filter(i => (i.quantidade || 0) > 0);
     $('#detail-ingredient-select').innerHTML = detailOpts.length
-        ? detailOpts.map(i => `<option value="${i.id}">${escapeHtml(i.nome)} · ${number(i.quantidade)} kg</option>`).join('')
+        ? detailOpts.map(i => `<option value="${i.id}">${escapeHtml(i.nome)} · ${number(i.quantidade)} g</option>`).join('')
         : '<option value="">Nenhum item disponível</option>';
   }
 }
@@ -447,7 +463,7 @@ function updateStockHint() {
   const item = getStock(id);
 
   if (item) {
-    hint.innerHTML = `Saldo em estoque de <strong>${escapeHtml(item.nome)}</strong>: <strong>${number(item.quantidade)} kg</strong>`;
+    hint.innerHTML = `Saldo em estoque de <strong>${escapeHtml(item.nome)}</strong>: <strong>${number(item.quantidade)} g</strong>`;
   } else {
     hint.textContent = 'Selecione um ingrediente para consultar o saldo disponível.';
   }
@@ -456,7 +472,7 @@ function updateStockHint() {
 function renderDraftIngredients() {
   if ($('#selected-count')) $('#selected-count').textContent = `${draftIngredients.length} ingredientes`;
   if ($('#recipe-total-items')) $('#recipe-total-items').textContent = draftIngredients.length;
-  if ($('#recipe-total-amount')) $('#recipe-total-amount').textContent = `${number(draftIngredients.reduce((s, i) => s + i.quantidade, 0))} kg`;
+  if ($('#recipe-total-amount')) $('#recipe-total-amount').textContent = `${number(draftIngredients.reduce((s, i) => s + i.quantidade, 0))} g`;
 
   const list = $('#recipe-ingredient-list');
   if (!list) return;
@@ -469,8 +485,8 @@ function renderDraftIngredients() {
   list.innerHTML = draftIngredients.map((i, index) => {
     const item = getStock(i.estoqueId);
     return `<div class="recipe-ingredient-row">
-      <div><div class="recipe-item-title">${escapeHtml(item?.nome || 'Ingrediente')}</div><div class="recipe-item-meta">${categoryLabels[item?.categoria] || ''} · disponível: ${number(item?.quantidade || 0)} kg</div></div>
-      <div class="recipe-value"><small>Quantidade</small>${number(i.quantidade)} kg</div>
+      <div><div class="recipe-item-title">${escapeHtml(item?.nome || 'Ingrediente')}</div><div class="recipe-item-meta">${categoryLabels[item?.categoria] || ''} · disponível: ${number(item?.quantidade || 0)} g</div></div>
+      <div class="recipe-value"><small>Quantidade</small>${number(i.quantidade)} g</div>
       <div class="recipe-value"><small>Temperatura</small>${number(i.temperatura)} °C</div>
       <div class="recipe-value"><small>Tempo</small>${number(i.tempo)} min</div>
       <button class="remove-row" type="button" data-draft-remove="${index}">×</button>
@@ -480,8 +496,8 @@ function renderDraftIngredients() {
 
 // --- INICIALIZAÇÃO DA APLICAÇÃO ---
 document.addEventListener('DOMContentLoaded', () => {
-  $$('.nav-link').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));$$
-  ('[data-go-page]').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.goPage)));
+  $$('.nav-link').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
+  $$('[data-go-page]').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.goPage)));
 
   if ($('#production-grid')) {
     $('#production-grid').onclick = e => {
@@ -495,36 +511,57 @@ document.addEventListener('DOMContentLoaded', () => {
       if ($('#stock-form')) $('#stock-form').reset();
       if ($('#stock-edit-id')) $('#stock-edit-id').value = '';
       if ($('#stock-date')) $('#stock-date').value = dateISO();
-      if ($('#stock-modal-backdrop')) $('#stock-modal-backdrop').classList.remove('hidden'); }; }    $$('[data-close-modal]').forEach(b => b.onclick = () => $('#stock-modal-backdrop')?.classList.add('hidden')); $$('[data-close-quantity]').forEach(b => b.onclick = () => $('#quantity-modal-backdrop')?.classList.add('hidden')); $$('[data-close-detail-modal]').forEach(b => b.onclick = () =>$('#detail-ingredient-modal')?.classList.add('hidden'));
+      if ($('#stock-modal-backdrop')) $('#stock-modal-backdrop').classList.remove('hidden');
+    };
+  }
+  $$('[data-close-modal]').forEach(b => b.onclick = () => $('#stock-modal-backdrop')?.classList.add('hidden'));
+  $$('[data-close-quantity]').forEach(b => b.onclick = () => $('#quantity-modal-backdrop')?.classList.add('hidden'));
+  $$('[data-close-detail-modal]').forEach(b => b.onclick = () => $('#detail-ingredient-modal')?.classList.add('hidden'));
 
-  // Cadastrar Item no Estoque
+  // Cadastrar ou Editar Item no Estoque
   if ($('#stock-form')) {
     $('#stock-form').onsubmit = async e => {
       e.preventDefault();
+      const id = $('#stock-edit-id')?.value;
+
+      const payload = {
+        nome: $('#stock-name').value,
+        categoria: $('#stock-category').value,
+        marca: $('#stock-brand').value,
+        quantidade: parseFloat($('#stock-quantity').value),
+        data_cadastro: $('#stock-date').value
+      };
+
       try {
-        await api.cadastrarEstoque({
-          nome: $('#stock-name').value,
-          categoria: $('#stock-category').value,
-          marca: $('#stock-brand').value,
-          quantidade: parseFloat($('#stock-quantity').value),
-          data_cadastro: $('#stock-date').value
-        });
-        toast('Item salvo com sucesso!');
+        if (id) {
+          await api.atualizarEstoque(id, payload);
+          toast('Item atualizado com sucesso!');
+        } else {
+          await api.cadastrarEstoque(payload);
+          toast('Item salvo com sucesso!');
+        }
         $('#stock-modal-backdrop')?.classList.add('hidden');
         carregarEstoque();
       } catch (err) { toast(err.message, 'error'); }
     };
   }
 
-  // Tabela de Estoque
+  // Tabela de Estoque (Ações: Editar, Entrada/Saída e Deletar)
   if ($('#stock-table')) {
     $('#stock-table').onclick = async e => {
+      const edit = e.target.closest('[data-stock-edit]');
+      if (edit) {
+        abrirEdicaoEstoque(edit.getAttribute('data-stock-edit'));
+        return;
+      }
+
       const del = e.target.closest('[data-stock-delete]');
       if (del && confirm('Deseja excluir este item do estoque?')) {
         try { await api.deletarEstoque(del.getAttribute('data-stock-delete')); toast('Item removido!'); carregarEstoque(); }
         catch (err) { toast(err.message, 'error'); }
         return;
       }
+
       const qty = e.target.closest('[data-stock-quantity]');
       if (qty) {
         if ($('#quantity-item-id')) $('#quantity-item-id').value = qty.getAttribute('data-stock-id');
@@ -575,7 +612,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const item = getStock(id);
       if (!item) return toast('Ingrediente não encontrado no estoque.', 'error');
       if (isNaN(amount) || amount <= 0) return toast('Informe uma quantidade válida.', 'error');
-      if (amount > item.quantidade) return toast(`Quantidade informada (${amount} kg) é maior que o saldo em estoque (${item.quantidade} kg).`, 'error');
+      if (amount > item.quantidade) return toast(`Quantidade informada (${amount} g) é maior que o saldo em estoque (${item.quantidade} g).`, 'error');
 
       draftIngredients.push({
         estoqueId: id,
@@ -604,7 +641,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  // Salvar Produção Planejada (sem dar baixa antecipada no estoque)
+  // Salvar Produção Planejada
   if ($('#recipe-form')) {
     $('#recipe-form').onsubmit = async e => {
       e.preventDefault();
@@ -614,14 +651,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       try {
-        // 1. Cadastra a produção com status PENDENTE
         const prod = await api.cadastrarProducao({
           nome_cerveja: $('#recipe-name').value,
           data_producao: $('#recipe-date').value,
           quantidade_producao: parseFloat($('#recipe-quantity').value)
         });
 
-        // 2. Apenas vincula os ingredientes à produção
         for (const ing of draftIngredients) {
           await api.adicionarIngredienteProducao(prod.id, ing);
         }
@@ -646,19 +681,15 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         const producaoAtual = await api.buscarProducao(activeProductionId);
 
-        // Se a produção está PENDENTE e o usuário selecionou MOSTURACAO (ou qualquer fase adiante):
         if (producaoAtual.status_producao === 'PENDENTE' && statusDesejado !== 'PENDENTE') {
-          // 1. Executa o início do lote (dá baixa no estoque e muda para MOSTURACAO)
           await api.iniciarProducao(activeProductionId);
 
-          // 2. Se o usuário escolheu uma fase além de MOSTURACAO (ex: FERVURA), atualiza o status em seguida
           if (statusDesejado !== 'MOSTURACAO') {
             await api.atualizarStatusProducao(activeProductionId, statusDesejado);
           }
 
           toast('Produção iniciada com sucesso! Baixa realizada no estoque.');
         } else {
-          // Se já não está mais pendente, apenas atualiza o status normalmente
           await api.atualizarStatusProducao(activeProductionId, statusDesejado);
           toast('Fase atualizada!');
         }
@@ -726,12 +757,15 @@ document.addEventListener('DOMContentLoaded', () => {
   if ($('#production-search')) $('#production-search').oninput = renderProductions;
 
   if ($('#stock-tabs')) {
-    $('#stock-tabs').onclick = e => { const tab = e.target.closest('[data-category]'); if (tab) { $$('.category-tab').forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      currentCategory = tab.getAttribute('data-category');
-      stockPage = 1;
-      renderStock();
-    }
+    $('#stock-tabs').onclick = e => {
+      const tab = e.target.closest('[data-category]');
+      if (tab) {
+        $$('.category-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentCategory = tab.getAttribute('data-category');
+        stockPage = 1;
+        renderStock();
+      }
     };
   }
 

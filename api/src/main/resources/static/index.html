@@ -43,7 +43,7 @@
       </div>
       <div class="stats-grid">
         <article class="stat-card"><div class="stat-top"><span>Itens cadastrados</span><span class="stat-icon amber">▦</span></div><strong id="stat-items">0</strong><small>Ingredientes disponíveis</small></article>
-        <article class="stat-card"><div class="stat-top"><span>Quantidade em estoque</span><span class="stat-icon green">⚖</span></div><strong id="stat-quantity">0 <em>kg</em></strong><small>Soma das quantidades cadastradas</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Quantidade em estoque</span><span class="stat-icon green">⚖</span></div><strong id="stat-quantity">0 <em>g</em></strong><small>Soma das quantidades cadastradas</small></article>
         <article class="stat-card"><div class="stat-top"><span>Movimentações</span><span class="stat-icon brown">↕</span></div><strong id="stat-movements">0</strong><small>Entradas e saídas registradas</small></article>
       </div>
       <div class="panel">
@@ -65,7 +65,7 @@
         <!-- Controles de Paginação do Estoque -->
         <div class="pagination-controls" id="stock-pagination"></div>
 
-        <div class="table-footer"><span id="stock-result-count">0 itens</span><span>Quantidades exibidas em kg, salvo indicação contrária.</span></div>
+        <div class="table-footer"><span id="stock-result-count">0 itens</span><span>Quantidades exibidas em g, salvo indicação contrária.</span></div>
       </div>
 
       <div class="panel movement-panel">
@@ -117,7 +117,7 @@
           <div class="ingredient-builder">
             <div class="builder-filters"><label class="field">Categoria<select id="ingredient-category"><option value="TODOS">Todas as categorias</option><option value="MALTE">Malte</option><option value="LUPULO">Lúpulo</option><option value="LEVEDURA">Levedura</option><option value="OUTROS">Outros</option></select></label><label class="field">Ingrediente<select id="ingredient-select" required></select></label></div>
             <div class="builder-fields">
-              <label class="field">Quantidade (kg)<input id="ingredient-amount" type="number" min="0.01" step="0.01" placeholder="Ex.: 12"></label>
+              <label class="field">Quantidade (g)<input id="ingredient-amount" type="number" min="0.01" step="0.01" placeholder="Ex.: 12"></label>
               <label class="field">Temperatura (°C)<input id="ingredient-temp" type="number" step="0.1" placeholder="Ex.: 65"></label>
               <label class="field">Tempo (min)<input id="ingredient-time" type="number" min="0" step="1" placeholder="Ex.: 60"></label>
               <button class="btn btn-secondary add-ingredient-btn" type="button" id="add-ingredient">＋ Adicionar</button>
@@ -126,7 +126,7 @@
           </div>
           <div class="selected-heading"><h3>Ingredientes adicionados</h3><span id="selected-count">0 ingredientes</span></div>
           <div id="recipe-ingredient-list" class="recipe-ingredient-list"><div class="empty-inline">Sua lista está vazia. Adicione os ingredientes acima.</div></div>
-          <div class="recipe-summary"><div><span>Ingredientes selecionados</span><strong id="recipe-total-items">0</strong></div><div><span>Quantidade total planejada</span><strong id="recipe-total-amount">0 kg</strong></div></div>
+          <div class="recipe-summary"><div><span>Ingredientes selecionados</span><strong id="recipe-total-items">0</strong></div><div><span>Quantidade total planejada</span><strong id="recipe-total-amount">0 g</strong></div></div>
         </div>
         <div class="form-actions"><button type="reset" class="btn btn-ghost" id="reset-recipe">Limpar formulário</button><button type="submit" class="btn btn-primary">Salvar produção planejada <span>→</span></button></div>
       </form>
@@ -161,7 +161,7 @@
     <form id="stock-form"><input type="hidden" id="stock-edit-id">
       <label class="field">Nome do ingrediente<input id="stock-name" required placeholder="Ex.: Malte Pilsen"></label>
       <div class="form-grid two-col"><label class="field">Categoria<select id="stock-category" required><option value="MALTE">Malte</option><option value="LUPULO">Lúpulo</option><option value="LEVEDURA">Levedura</option><option value="OUTROS">Outros</option></select></label><label class="field">Marca<input id="stock-brand" placeholder="Ex.: BestMalz"></label></div>
-      <div class="form-grid two-col"><label class="field">Quantidade (kg)<input id="stock-quantity" type="number" min="0.01" step="0.01" required placeholder="Ex.: 25"></label><label class="field">Data de cadastro<input id="stock-date" type="date" required></label></div>
+      <div class="form-grid two-col"><label class="field">Quantidade (g)<input id="stock-quantity" type="number" min="0.01" step="0.01" required placeholder="Ex.: 25"></label><label class="field">Data de cadastro<input id="stock-date" type="date" required></label></div>
       <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-modal>Cancelar</button><button type="submit" class="btn btn-primary">Salvar item</button></div>
     </form>
   </div>
@@ -171,7 +171,7 @@
   <div class="modal modal-small" role="dialog" aria-modal="true" aria-labelledby="quantity-modal-title">
     <div class="modal-header"><div><div class="eyebrow">MOVIMENTAÇÃO MANUAL</div><h2 id="quantity-modal-title">Ajustar quantidade</h2><p id="quantity-modal-item" class="modal-subtitle"></p></div><button class="icon-button" data-close-quantity>×</button></div>
     <form id="quantity-form"><input type="hidden" id="quantity-item-id"><input type="hidden" id="quantity-kind">
-      <label class="field">Quantidade (kg)<input id="quantity-value" type="number" min="0.01" step="0.01" required placeholder="Informe a quantidade"></label>
+      <label class="field">Quantidade (g)<input id="quantity-value" type="number" min="0.01" step="0.01" required placeholder="Informe a quantidade"></label>
       <div class="quantity-note" id="quantity-note">A movimentação será registrada no histórico.</div>
       <div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-quantity>Cancelar</button><button type="submit" class="btn btn-primary">Confirmar</button></div>
     </form>
@@ -181,7 +181,7 @@
 <div class="modal-backdrop hidden" id="detail-ingredient-modal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-ingredient-modal-title">
     <div class="modal-header"><div><div class="eyebrow">INGREDIENTES DO LOTE</div><h2 id="detail-ingredient-modal-title">Adicionar ingrediente</h2></div><button class="icon-button" data-close-detail-modal>×</button></div>
-    <form id="detail-ingredient-form"><label class="field">Ingrediente<select id="detail-ingredient-select" required></select></label><div class="form-grid"><label class="field">Quantidade (kg)<input id="detail-ingredient-amount" type="number" min="0.01" step="0.01" required></label><label class="field">Temperatura (°C)<input id="detail-ingredient-temp" type="number" step="0.1" required></label><label class="field">Tempo (min)<input id="detail-ingredient-time" type="number" min="0" step="1" required></label></div><p class="form-note" id="detail-ingredient-hint"></p><div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-detail-modal>Cancelar</button><button class="btn btn-primary" type="submit">Adicionar à produção</button></div></form>
+    <form id="detail-ingredient-form"><label class="field">Ingrediente<select id="detail-ingredient-select" required></select></label><div class="form-grid"><label class="field">Quantidade (g)<input id="detail-ingredient-amount" type="number" min="0.01" step="0.01" required></label><label class="field">Temperatura (°C)<input id="detail-ingredient-temp" type="number" step="0.1" required></label><label class="field">Tempo (min)<input id="detail-ingredient-time" type="number" min="0" step="1" required></label></div><p class="form-note" id="detail-ingredient-hint"></p><div class="modal-actions"><button type="button" class="btn btn-ghost" data-close-detail-modal>Cancelar</button><button class="btn btn-primary" type="submit">Adicionar à produção</button></div></form>
   </div>
 </div>
 <div class="toast-region" id="toast-region" aria-live="polite"></div>
