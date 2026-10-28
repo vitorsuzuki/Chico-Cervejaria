@@ -1,0 +1,209 @@
+/* ==========================================================================
+   ESTILOS EXCLUSIVOS: INDEX, LOGIN E CADASTRO
+   ========================================================================== */
+:root {
+    --espresso: #392014;
+    --amber: #bd741d;
+    --amber-dark: #9b5b12;
+    --cream: #f7f3eb;
+    --paper: #fffdfa;
+    --sand: #e9dfcf;
+    --ink: #302820;
+    --muted: #887e70;
+    --line: #e9e1d6;
+    --olive: #2c3a2f; /* Verde escuro militar da logo */
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body.auth-body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--olive); /* Fundo verde militar da logo */
+    color: var(--ink);
+    font-family: "DM Sans", sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* Landing Page (index.html) */
+.landing-container {
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+}
+
+.brand-complete-wrap {
+    margin-bottom: 24px;
+}
+
+.brand-logo-complete {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+    object-fit: contain;
+    filter: drop-shadow(0 8px 16px rgba(0,0,0,0.3));
+}
+
+.landing-subtitle {
+    color: #e9e0d4;
+    font-size: 14px;
+    margin-bottom: 32px;
+    line-height: 1.6;
+}
+
+.landing-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Cartões de Login e Cadastro */
+.auth-container {
+    width: 100%;
+    max-width: 400px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 32px 28px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+    text-align: center;
+}
+
+.auth-header {
+    margin-bottom: 24px;
+}
+
+.auth-logo-icon {
+    width: 65px;
+    height: auto;
+    margin-bottom: 12px;
+}
+
+.auth-header h2 {
+    font-family: "Playfair Display", serif;
+    font-size: 24px;
+    color: var(--espresso);
+    margin: 0 0 6px;
+}
+
+.auth-header p {
+    color: var(--muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+/* Formulário */
+.auth-form {
+    text-align: left;
+}
+
+.auth-form .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--espresso);
+}
+
+.auth-form input {
+    width: 100%;
+    background: #fff;
+    border: 1px solid #e6ddd0;
+    border-radius: 8px;
+    padding: 11px 13px;
+    font-size: 13px;
+    color: var(--ink);
+    font-family: inherit;
+}
+
+.auth-form input:focus {
+    outline: none;
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px #f7ebd9;
+}
+
+/* Botões */
+.btn {
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 12px 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s ease;
+}
+
+.btn-primary {
+    background: var(--amber);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(189, 116, 29, 0.2);
+}
+
+.btn-primary:hover {
+    background: var(--amber-dark);
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 2px solid #fff;
+    color: #fff;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.btn-block {
+    width: 100%;
+}
+
+.auth-footer {
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.auth-footer a {
+    color: var(--amber-dark);
+    text-decoration: none;
+    font-weight: 700;
+    margin-left: 4px;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+.toast-region {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 50;
+    display: grid;
+    gap: 8px;
+}
+
+.toast {
+    background: var(--espresso);
+    color: white;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 12px;
+    animation: fadeIn 0.2s;
+}
+
+.toast.error { background: #963e2d; }

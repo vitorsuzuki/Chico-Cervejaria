@@ -1648,3 +1648,82 @@ tbody tr:hover {
     cursor: not-allowed;
   }
 }
+
+/* Em telas grandes (Desktop), esconde o botão compacto da topbar */
+.mobile-logout-btn {
+  display: none !important;
+}
+
+/* Estilo do botão padrão de Logout na Sidebar (Desktop) */
+.logout-btn {
+  width: 100%;
+  margin-bottom: 12px;
+  color: #e57373 !important;
+  border: 1px solid rgba(229, 115, 115, 0.2) !important;
+  transition: all 0.2s ease;
+}
+
+.logout-btn:hover {
+  background-color: rgba(229, 115, 115, 0.1) !important;
+  border-color: #e57373 !important;
+}
+
+/* ==========================================================================
+   Media Query para Telas Menores / Celular (max-width: 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* Em telas menores, esconde o rodapé da sidebar */
+  .sidebar-bottom {
+    display: none !important;
+  }
+
+  /* E ativa o botão compacto no lado direito do header */
+  .mobile-logout-btn {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid rgba(229, 115, 115, 0.3);
+    background: rgba(229, 115, 115, 0.12);
+    color: #e57373;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+
+  .mobile-logout-btn:active {
+    background: rgba(229, 115, 115, 0.25);
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+}
+
+/* Ajustes do Logo na Sidebar */
+.brand {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 0.5rem 0 !important;
+}
+
+.brand-logo-icon {
+  width: 45px !important;
+  height: auto !important;
+  flex-shrink: 0 !important;
+}
+
+.brand-logo-text {
+  width: 130px !important;
+  max-width: 100% !important;
+  height: auto !important;
+  object-fit: contain !important;
+}

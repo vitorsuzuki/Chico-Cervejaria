@@ -1,4 +1,4 @@
-// ChicoCerveja — Integração Spring Boot + Criação Planejada + Baixa no Início da Produção
+// ChicoCerveja — Painel de Gestão de Lote
 
 const API_URL = "/api";
 
@@ -28,63 +28,32 @@ async function requisicaoAPI(endpoint, options = {}) {
 }
 
 const api = {
-  // --- ESTOQUE ---
   listarEstoque() { return requisicaoAPI("/estoque"); },
   buscarEstoque(id) { return requisicaoAPI(`/estoque/${id}`); },
-  cadastrarEstoque(dados) {
-    return requisicaoAPI("/estoque", { method: "POST", body: JSON.stringify(dados) });
-  },
-  atualizarEstoque(id, dados) {
-    return requisicaoAPI(`/estoque/${id}`, { method: "PUT", body: JSON.stringify(dados) });
-  },
-  deletarEstoque(id) {
-    return requisicaoAPI(`/estoque/${id}`, { method: "DELETE" });
-  },
+  cadastrarEstoque(dados) { return requisicaoAPI("/estoque", { method: "POST", body: JSON.stringify(dados) }); },
+  atualizarEstoque(id, dados) { return requisicaoAPI(`/estoque/${id}`, { method: "PUT", body: JSON.stringify(dados) }); },
+  deletarEstoque(id) { return requisicaoAPI(`/estoque/${id}`, { method: "DELETE" }); },
   adicionarQuantidade(id, quantidade, origem = "AJUSTE_MANUAL") {
-    return requisicaoAPI(`/estoque/${id}/entrada`, {
-      method: "POST",
-      body: JSON.stringify({ quantidade, origem })
-    });
+    return requisicaoAPI(`/estoque/${id}/entrada`, { method: "POST", body: JSON.stringify({ quantidade, origem }) });
   },
   retirarQuantidade(id, quantidade, origem = "AJUSTE_MANUAL") {
-    return requisicaoAPI(`/estoque/${id}/saida`, {
-      method: "POST",
-      body: JSON.stringify({ quantidade, origem })
-    });
+    return requisicaoAPI(`/estoque/${id}/saida`, { method: "POST", body: JSON.stringify({ quantidade, origem }) });
   },
 
-  // --- MOVIMENTAÇÕES ---
   listarMovimentacoes() { return requisicaoAPI("/movimentacoes"); },
 
-  // --- PRODUÇÃO ---
   listarProducoes() { return requisicaoAPI("/producao"); },
   buscarProducao(id) { return requisicaoAPI(`/producao/${id}`); },
-  cadastrarProducao(dados) {
-    return requisicaoAPI("/producao", { method: "POST", body: JSON.stringify(dados) });
-  },
-  atualizarStatusProducao(id, status) {
-    return requisicaoAPI(`/producao/${id}/status`, { method: "PUT", body: JSON.stringify({ status }) });
-  },
-  iniciarProducao(id) {
-    return requisicaoAPI(`/producao/${id}/iniciar`, { method: "POST" });
-  },
-  deletarProducao(id) {
-    return requisicaoAPI(`/producao/${id}`, { method: "DELETE" });
-  },
+  cadastrarProducao(dados) { return requisicaoAPI("/producao", { method: "POST", body: JSON.stringify(dados) }); },
+  atualizarStatusProducao(id, status) { return requisicaoAPI(`/producao/${id}/status`, { method: "PUT", body: JSON.stringify({ status }) }); },
+  iniciarProducao(id) { return requisicaoAPI(`/producao/${id}/iniciar`, { method: "POST" }); },
+  deletarProducao(id) { return requisicaoAPI(`/producao/${id}`, { method: "DELETE" }); },
 
-  // --- INGREDIENTES DA PRODUÇÃO ---
-  listarIngredientesProducao(producaoId) {
-    return requisicaoAPI(`/producao/${producaoId}/ingredientes`);
-  },
-  adicionarIngredienteProducao(producaoId, dados) {
-    return requisicaoAPI(`/producao/${producaoId}/ingredientes`, { method: "POST", body: JSON.stringify(dados) });
-  },
-  removerIngredienteProducao(producaoId, ingredienteId) {
-    return requisicaoAPI(`/producao/${producaoId}/ingredientes/${ingredienteId}`, { method: "DELETE" });
-  }
+  listarIngredientesProducao(producaoId) { return requisicaoAPI(`/producao/${producaoId}/ingredientes`); },
+  adicionarIngredienteProducao(producaoId, dados) { return requisicaoAPI(`/producao/${producaoId}/ingredientes`, { method: "POST", body: JSON.stringify(dados) }); },
+  removerIngredienteProducao(producaoId, ingredienteId) { return requisicaoAPI(`/producao/${producaoId}/ingredientes/${ingredienteId}`, { method: "DELETE" }); }
 };
 
-// --- DOM & UTILITÁRIOS ---
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
@@ -95,6 +64,7 @@ const number = v => Number(v || 0).toLocaleString('pt-BR', { maximumFractionDigi
 const categoryLabels = { MALTE: 'Malte', LUPULO: 'Lúpulo', LEVEDURA: 'Levedura', OUTROS: 'Outros' };
 const statusLabels = { PENDENTE: 'Pendente', MOSTURACAO: 'Mosturação', FERVURA: 'Fervura', FERMENTACAO: 'Fermentação', FINALIZADA: 'Finalizada' };
 const originLabels = { CADASTRO: 'Cadastro', AJUSTE_MANUAL: 'Ajuste manual', PRODUCAO: 'Produção' };
+const phaseLabels = { MOSTURACAO: 'Mosturação', FERVURA: 'Fervura', FERMENTACAO: 'Fermentação', MATURACAO: 'Maturação', DRY_HOPPING: 'Dry Hopping' };
 
 let currentCategory = 'TODOS';
 let currentProductionFilter = 'TODOS';
@@ -104,7 +74,6 @@ let stock = [];
 let movements = [];
 let productions = [];
 
-// Variáveis de Paginação
 let stockPage = 1;
 const STOCK_PER_PAGE = 7;
 let movementPage = 1;
@@ -146,13 +115,8 @@ function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-// --- CARREGAMENTO DE DADOS ---
 async function carregarEstoque() {
-  try {
-    stock = (await api.listarEstoque()) || [];
-  } catch (err) {
-    stock = [];
-  }
+  try { stock = (await api.listarEstoque()) || []; } catch (err) { stock = []; }
   renderStock();
   await carregarMovimentacoes();
 }
@@ -161,13 +125,10 @@ async function carregarMovimentacoes() {
   try {
     movements = (await api.listarMovimentacoes()) || [];
     movements.sort((a, b) => new Date(b.data_movimentacao || b.data || 0) - new Date(a.data_movimentacao || a.data || 0));
-  } catch (err) {
-    movements = [];
-  }
+  } catch (err) { movements = []; }
   renderMovements();
 }
 
-// --- RENDERIZAÇÃO & PAGINAÇÃO DE ESTOQUE ---
 function renderStock() {
   const query = ($('#stock-search')?.value || '').trim().toLowerCase();
   const filtered = stock.filter(i => (currentCategory === 'TODOS' || i.categoria === currentCategory) &&
@@ -236,7 +197,6 @@ function renderStockPagination(totalPages) {
   if (next) next.onclick = () => { if (stockPage < totalPages) { stockPage++; renderStock(); } };
 }
 
-// --- EDICÃO E AÇÕES DO ESTOQUE ---
 function abrirEdicaoEstoque(id) {
   const item = getStock(id);
   if (!item) return;
@@ -251,7 +211,6 @@ function abrirEdicaoEstoque(id) {
   $('#stock-modal-backdrop')?.classList.remove('hidden');
 }
 
-// --- RENDERIZAÇÃO & PAGINAÇÃO DE MOVIMENTAÇÕES ---
 function renderMovements() {
   const filter = $('#movement-filter')?.value || 'TODAS';
   const filtered = movements.filter(m => filter === 'TODAS' || (m.tipoMovimentacao || m.tipo) === filter);
@@ -316,16 +275,12 @@ function renderMovPagination(totalPages) {
   if (next) next.onclick = () => { if (movementPage < totalPages) { movementPage++; renderMovements(); } };
 }
 
-// --- PRODUÇÃO ---
 async function carregarProducoes() {
-  try {
-    productions = (await api.listarProducoes()) || [];
-  } catch (err) {
-    productions = [];
-  }
+  try { productions = (await api.listarProducoes()) || []; } catch (err) { productions = []; }
   renderProductions();
 }
 
+// 1. Função de renderização com tratamento dos estados dos filtros
 function renderProductions() {
   const query = ($('#production-search')?.value || '').trim().toLowerCase();
 
@@ -340,7 +295,7 @@ function renderProductions() {
     } else if (currentProductionFilter === 'FINALIZADA') {
       matchCategory = (status === 'FINALIZADA');
     } else if (currentProductionFilter === 'EM_ANDAMENTO') {
-      matchCategory = ['MOSTURACAO', 'FERVURA', 'FERMENTACAO'].includes(status);
+      matchCategory = ['MOSTURACAO', 'FERVURA', 'FERMENTACAO', 'MATURACAO', 'DRY_HOPPING'].includes(status);
     } else {
       matchCategory = (status === currentProductionFilter);
     }
@@ -378,6 +333,19 @@ function renderProductions() {
       </div>
       <div class="prod-card-bottom"><span class="open-detail">Ver detalhes →</span></div>
     </article>`).join('');
+}
+
+// 2. Adicionar o ouvinte de clique nos botões de filtro da aba Produção (dentro do DOMContentLoaded)
+if ($('#production-filters')) {
+  $('#production-filters').onclick = e => {
+    const chip = e.target.closest('[data-status]');
+    if (chip) {
+      $$('#production-filters .filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      currentProductionFilter = chip.getAttribute('data-status');
+      renderProductions();
+    }
+  };
 }
 
 async function openProduction(id) {
@@ -423,6 +391,7 @@ function renderProductionIngredients(ingredientes) {
   tbody.innerHTML = ingredientes.map(i => `
     <tr>
       <td><div class="ingredient-name"><span class="ingredient-avatar ${(i.estoque?.categoria || 'OUTROS').toLowerCase().replace('outros','other')}">${categoryIcon(i.estoque?.categoria)}</span><span>${escapeHtml(i.estoque?.nome || 'Ingrediente')}</span></div></td>
+      <td><span class="category-label">${phaseLabels[i.fase] || i.fase || 'Mosturação'}</span></td>
       <td><strong>${number(i.quantidade_utilizada)} g</strong></td>
       <td>${number(i.temperatura)} °C</td>
       <td>${number(i.tempo)} min</td>
@@ -430,7 +399,6 @@ function renderProductionIngredients(ingredientes) {
     </tr>`).join('');
 }
 
-// --- MONTAGEM DE RECEITA ---
 function refreshIngredientSelects() {
   const category = $('#ingredient-category')?.value || 'TODOS';
   const options = stock.filter(i => (i.quantidade || 0) > 0 && (category === 'TODOS' || i.categoria === category));
@@ -485,7 +453,11 @@ function renderDraftIngredients() {
   list.innerHTML = draftIngredients.map((i, index) => {
     const item = getStock(i.estoqueId);
     return `<div class="recipe-ingredient-row">
-      <div><div class="recipe-item-title">${escapeHtml(item?.nome || 'Ingrediente')}</div><div class="recipe-item-meta">${categoryLabels[item?.categoria] || ''} · disponível: ${number(item?.quantidade || 0)} g</div></div>
+      <div>
+        <div class="recipe-item-title">${escapeHtml(item?.nome || 'Ingrediente')}</div>
+        <div class="recipe-item-meta">${categoryLabels[item?.categoria] || ''} · disponível: ${number(item?.quantidade || 0)} g</div>
+      </div>
+      <div class="recipe-value"><small>Fase</small><strong>${phaseLabels[i.fase] || i.fase}</strong></div>
       <div class="recipe-value"><small>Quantidade</small>${number(i.quantidade)} g</div>
       <div class="recipe-value"><small>Temperatura</small>${number(i.temperatura)} °C</div>
       <div class="recipe-value"><small>Tempo</small>${number(i.tempo)} min</div>
@@ -494,7 +466,6 @@ function renderDraftIngredients() {
   }).join('');
 }
 
-// --- INICIALIZAÇÃO DA APLICAÇÃO ---
 document.addEventListener('DOMContentLoaded', () => {
   $$('.nav-link').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
   $$('[data-go-page]').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.goPage)));
@@ -518,7 +489,6 @@ document.addEventListener('DOMContentLoaded', () => {
   $$('[data-close-quantity]').forEach(b => b.onclick = () => $('#quantity-modal-backdrop')?.classList.add('hidden'));
   $$('[data-close-detail-modal]').forEach(b => b.onclick = () => $('#detail-ingredient-modal')?.classList.add('hidden'));
 
-  // Cadastrar ou Editar Item no Estoque
   if ($('#stock-form')) {
     $('#stock-form').onsubmit = async e => {
       e.preventDefault();
@@ -546,7 +516,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  // Tabela de Estoque (Ações: Editar, Entrada/Saída e Deletar)
   if ($('#stock-table')) {
     $('#stock-table').onclick = async e => {
       const edit = e.target.closest('[data-stock-edit]');
@@ -571,7 +540,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  // Entrada e Saída Manual
   if ($('#quantity-form')) {
     $('#quantity-form').onsubmit = async e => {
       e.preventDefault();
@@ -588,7 +556,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  // Seletores e Dicas da Tela de Receita
   if ($('#ingredient-category')) {
     $('#ingredient-category').onchange = () => {
       refreshIngredientSelects();
@@ -600,13 +567,13 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#ingredient-select').onchange = updateStockHint;
   }
 
-  // Adicionar Ingrediente Rascunho
   if ($('#add-ingredient')) {
     $('#add-ingredient').onclick = () => {
       const select = $('#ingredient-select');
       const id = select?.value;
       const amountInput = $('#ingredient-amount');
       const amount = parseFloat(amountInput?.value);
+      const fase = $('#ingredient-phase')?.value || 'MOSTURACAO';
 
       if (!id) return toast('Selecione um ingrediente válido.', 'error');
       const item = getStock(id);
@@ -618,7 +585,8 @@ document.addEventListener('DOMContentLoaded', () => {
         estoqueId: id,
         quantidade: amount,
         temperatura: parseFloat($('#ingredient-temp')?.value) || 0,
-        tempo: parseInt($('#ingredient-time')?.value) || 0
+        tempo: parseInt($('#ingredient-time')?.value) || 0,
+        fase: fase
       });
 
       renderDraftIngredients();
@@ -641,7 +609,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  // Salvar Produção Planejada
   if ($('#recipe-form')) {
     $('#recipe-form').onsubmit = async e => {
       e.preventDefault();
@@ -674,7 +641,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if ($('#back-to-productions')) $('#back-to-productions').onclick = () => showPage('producao');
 
-  // Atualizar Fase da Produção / Iniciar Processo
   if ($('#save-phase')) {
     $('#save-phase').onclick = async () => {
       const statusDesejado = $('#detail-phase').value;
@@ -730,7 +696,8 @@ document.addEventListener('DOMContentLoaded', () => {
           estoqueId: $('#detail-ingredient-select').value,
           quantidade: parseFloat($('#detail-ingredient-amount').value),
           temperatura: parseFloat($('#detail-ingredient-temp').value),
-          tempo: parseInt($('#detail-ingredient-time').value)
+          tempo: parseInt($('#detail-ingredient-time').value),
+          fase: $('#detail-ingredient-phase').value
         });
         $('#detail-ingredient-modal')?.classList.add('hidden');
         openProduction(activeProductionId);
@@ -752,6 +719,18 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
+  // Ação de Logout (Desktop + Mobile)
+  const efetuarLogout = () => {
+    localStorage.removeItem('chico_user');
+    window.location.href = '/index.html';
+  };
+
+  const btnLogout = $('#btn-logout');
+  if (btnLogout) btnLogout.onclick = efetuarLogout;
+
+  const btnLogoutMobile = $('#btn-logout-mobile');
+  if (btnLogoutMobile) btnLogoutMobile.onclick = efetuarLogout;
+
   if ($('#stock-search')) $('#stock-search').oninput = () => { stockPage = 1; renderStock(); };
   if ($('#movement-filter')) $('#movement-filter').onchange = () => { movementPage = 1; renderMovements(); };
   if ($('#production-search')) $('#production-search').oninput = renderProductions;
@@ -772,6 +751,5 @@ document.addEventListener('DOMContentLoaded', () => {
   if ($('#recipe-date')) $('#recipe-date').value = dateISO();
   if ($('#stock-date')) $('#stock-date').value = dateISO();
 
-  // Exibe a página de estoque na inicialização
   showPage('estoque');
 });

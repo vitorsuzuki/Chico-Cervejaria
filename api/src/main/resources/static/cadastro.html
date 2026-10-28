@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chico Cervejaria | Criar Conta</title>
+    <link rel="icon" type="image/png" href="/images/logo-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-container">
+    <div class="auth-header">
+        <a href="/">
+            <img src="/images/logo-icon.png" alt="Chico Cervejaria" class="auth-logo-icon">
+        </a>
+        <h2>Criar nova conta</h2>
+        <p>Cadastre-se para gerenciar o estoque</p>
+    </div>
+
+    <form id="form-cadastro" class="auth-form">
+        <label class="field">
+            Nome completo
+            <input type="text" id="cad-nome" required placeholder="Ex.: Chico Silva">
+        </label>
+
+        <label class="field">
+            E-mail
+            <input type="email" id="cad-email" required placeholder="seu@email.com">
+        </label>
+
+        <label class="field">
+            Senha
+            <input type="password" id="cad-senha" required placeholder="••••••••">
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block">Criar Conta</button>
+    </form>
+
+    <div class="auth-footer">
+        <span>Já tem um cadastro?</span>
+        <a href="/login.html">Fazer Login</a>
+    </div>
+</div>
+
+<div class="toast-region" id="toast-region"></div>
+<script src="javascript/auth.js"></script>
+</body>
+</html>

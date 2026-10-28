@@ -30,6 +30,9 @@ public class ProducaoIngrediente {
     @Column(nullable = false)
     private Integer tempo;
 
+    @Column(nullable = false)
+    private String fase;
+
     @ManyToOne
     @JoinColumn(name = "estoque_id", nullable = false)
     private Estoque estoque;

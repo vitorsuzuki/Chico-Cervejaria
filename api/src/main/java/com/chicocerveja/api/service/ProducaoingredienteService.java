@@ -31,24 +31,32 @@ public class ProducaoingredienteService {
             throw new RuntimeException("Quantidade inválida");
         }
 
-        Producao producao = producaoRepository.findById(producaoId).orElseThrow(()-> new RuntimeException("Produção não encontrado"));
+        Producao producao = producaoRepository.findById(producaoId).orElseThrow(()-> new RuntimeException("Produção não encontrada"));
         Estoque estoque = estoqueRepository.findById(producaoIngredienteDTO.estoqueId()).orElseThrow(()-> new RuntimeException("Ingrediente não encontrado"));
 
-        Optional<ProducaoIngrediente> IngredienteExistente = producaoIngredienteRepository.findByProducaoIdAndEstoqueId(producaoId, producaoIngredienteDTO.estoqueId());
+        String faseTratada = (producaoIngredienteDTO.fase() != null && !producaoIngredienteDTO.fase().isBlank())
+                ? producaoIngredienteDTO.fase()
+                : "MOSTURACAO";
+
+        // Busca se o ingrediente já existe para esta mesma fase
+        Optional<ProducaoIngrediente> ingredienteExistente = producaoIngredienteRepository.findByProducaoIdAndEstoqueIdAndFase(producaoId, producaoIngredienteDTO.estoqueId(), faseTratada);
 
         if(producaoIngredienteDTO.quantidade() > estoque.getQuantidade()) {
-            throw new RuntimeException("Quantidade insuficiente no estoque Disponível: " + estoque.getQuantidade());
+            throw new RuntimeException("Quantidade insuficiente no estoque. Disponível: " + estoque.getQuantidade() + " g.");
         }
-        if(IngredienteExistente.isPresent()){
-            ProducaoIngrediente ingrediente = IngredienteExistente.get();
+
+        if(ingredienteExistente.isPresent()){
+            ProducaoIngrediente ingrediente = ingredienteExistente.get();
 
             double novaQuantidade = ingrediente.getQuantidade_utilizada() + producaoIngredienteDTO.quantidade();
 
             if(novaQuantidade > estoque.getQuantidade()) {
-                throw new RuntimeException("Não há estoque suficiente para '" +  estoque.getNome() + "'. Disponível: " + estoque.getQuantidade() + "kg.");
+                throw new RuntimeException("Não há estoque suficiente para '" +  estoque.getNome() + "'. Disponível: " + estoque.getQuantidade() + " g.");
             }
 
             ingrediente.setQuantidade_utilizada(novaQuantidade);
+            ingrediente.setTemperatura(producaoIngredienteDTO.temperatura());
+            ingrediente.setTempo(producaoIngredienteDTO.tempo());
 
             return producaoIngredienteRepository.save(ingrediente);
         }
@@ -60,6 +68,7 @@ public class ProducaoingredienteService {
         ingrediente.setQuantidade_utilizada(producaoIngredienteDTO.quantidade());
         ingrediente.setTemperatura(producaoIngredienteDTO.temperatura());
         ingrediente.setTempo(producaoIngredienteDTO.tempo());
+        ingrediente.setFase(faseTratada);
 
         return producaoIngredienteRepository.save(ingrediente);
     }
@@ -73,12 +82,13 @@ public class ProducaoingredienteService {
             throw new RuntimeException("A quantidade deve ser maior que zero.");
         }
 
-        ProducaoIngrediente ingrediente = producaoIngredienteRepository.findById(ingredienteId).orElseThrow(()->new RuntimeException("Ingrediente não encontrado"));
+        ProducaoIngrediente ingrediente = producaoIngredienteRepository.findById(ingredienteId)
+                .orElseThrow(()->new RuntimeException("Ingrediente não encontrado"));
 
         Estoque estoque = ingrediente.getEstoque();
 
         if(atualizarQuantidadeIngredienteDTO.quantidade() > estoque.getQuantidade()) {
-            throw new RuntimeException("Quantidade insuficiente no estoque. Disponível: " + estoque.getQuantidade());
+            throw new RuntimeException("Quantidade insuficiente no estoque. Disponível: " + estoque.getQuantidade() + " g.");
         }
 
         ingrediente.setQuantidade_utilizada(atualizarQuantidadeIngredienteDTO.quantidade());
@@ -86,7 +96,8 @@ public class ProducaoingredienteService {
     }
 
     public void removerIngrediente(UUID ingredienteId) {
-        ProducaoIngrediente ingrediente = producaoIngredienteRepository.findById(ingredienteId).orElseThrow(()->new RuntimeException("Ingrediente não encontrado."));
+        ProducaoIngrediente ingrediente = producaoIngredienteRepository.findById(ingredienteId)
+                .orElseThrow(()->new RuntimeException("Ingrediente não encontrado."));
         producaoIngredienteRepository.delete(ingrediente);
     }
 }

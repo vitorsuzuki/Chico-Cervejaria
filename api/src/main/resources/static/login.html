@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chico Cervejaria | Entrar</title>
+    <link rel="icon" type="image/png" href="/images/logo-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-body">
+
+<div class="auth-container">
+    <div class="auth-header">
+        <a href="/">
+            <img src="/images/logo-icon.png" alt="Chico Cervejaria" class="auth-logo-icon">
+        </a>
+        <h2>Bem-vindo de volta</h2>
+        <p>Acesse o painel para gerenciar seus lotes</p>
+    </div>
+
+    <form id="form-login" class="auth-form">
+        <label class="field">
+            E-mail
+            <input type="email" id="login-email" required placeholder="seu@email.com">
+        </label>
+
+        <label class="field">
+            Senha
+            <input type="password" id="login-senha" required placeholder="••••••••">
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-block">Entrar no Sistema</button>
+    </form>
+
+    <div class="auth-footer">
+        <span>Ainda não possui conta?</span>
+        <a href="/cadastro.html">Cadastre-se</a>
+    </div>
+</div>
+
+<div class="toast-region" id="toast-region"></div>
+<script src="javascript/auth.js"></script>
+</body>
+</html>

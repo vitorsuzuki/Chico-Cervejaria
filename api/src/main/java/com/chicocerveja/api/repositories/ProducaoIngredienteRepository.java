@@ -10,8 +10,9 @@ import java.util.UUID;
 
 @Repository
 public interface ProducaoIngredienteRepository extends JpaRepository<ProducaoIngrediente, UUID> {
-    List<ProducaoIngrediente>findByProducaoId(UUID producaoId);
-    Optional<ProducaoIngrediente> findByProducaoIdAndEstoqueId(UUID producaoId, UUID estoqueId);
+    List<ProducaoIngrediente> findByProducaoId(UUID producaoId);
+
+    Optional<ProducaoIngrediente> findByProducaoIdAndEstoqueIdAndFase(UUID producaoId, UUID estoqueId, String fase);
 
     List<ProducaoIngrediente> findByEstoqueId(UUID id);
 }
